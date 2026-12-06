@@ -21,8 +21,6 @@ This project demonstrates backend development practices including layered archit
 - [Error Handling](#error-handling)
 - [Database Design](#database-design)
 - [Demo Data](#demo-data)
-- [Testing](#testing)
-
 ---
 
 ## Features
