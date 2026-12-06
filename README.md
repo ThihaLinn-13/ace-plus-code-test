@@ -1,54 +1,45 @@
 # Ace Plus Employee Management API
 
-A RESTful Employee Management API built with **Java 25**, **Spring Boot 4**, and **PostgreSQL 18**. This project demonstrates backend development practices including layered architecture, REST API design, data validation, exception handling, pagination, UUIDv7 identifiers, and Docker deployment.
+A RESTful Employee Management API developed with **Java 25**, **Spring Boot 4**, and **PostgreSQL 18**.
+
+This project demonstrates backend development practices including layered architecture, REST API design, data validation, exception handling, pagination, UUIDv7 identifiers, and Docker deployment.
 
 ## Table of Contents
 
-- [Ace Plus Employee Management API](#ace-plus-employee-management-api)
-  - [Table of Contents](#table-of-contents)
-  - [Features](#features)
-  - [Technology Stack](#technology-stack)
-  - [Project Structure](#project-structure)
-  - [Getting Started](#getting-started)
-    - [Prerequisites](#prerequisites)
-    - [Environment Configuration](#environment-configuration)
-    - [Run Locally](#run-locally)
-    - [Run with Docker Compose](#run-with-docker-compose)
-    - [Run with All-in-One Docker](#run-with-all-in-one-docker)
-  - [API Reference](#api-reference)
-    - [Employee Endpoints](#employee-endpoints)
-    - [API Documentation](#api-documentation)
-    - [Health Check](#health-check)
-  - [Pagination](#pagination)
-  - [Request and Response Examples](#request-and-response-examples)
-    - [Create Employee](#create-employee)
-    - [Retrieve Employees](#retrieve-employees)
-    - [Update Employee](#update-employee)
-    - [Delete Employee](#delete-employee)
-  - [Error Handling](#error-handling)
-  - [Database Design](#database-design)
-    - [Employee](#employee)
-    - [Base Entity](#base-entity)
-    - [Soft Delete](#soft-delete)
-    - [Schema Management](#schema-management)
-  - [Demo Data](#demo-data)
+- [Features](#features)
+- [Technology Stack](#technology-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Environment Configuration](#environment-configuration)
+- [Run with Docker Hub](#run-with-docker-hub)
+- [Run with Docker Compose](#run-with-docker-compose)
+- [Run with All-in-One Docker](#run-with-all-in-one-docker)
+- [Run Locally](#run-locally)
+- [API Reference](#api-reference)
+- [Pagination](#pagination)
+- [Request Examples](#request-examples)
+- [Error Handling](#error-handling)
+- [Database Design](#database-design)
+- [Demo Data](#demo-data)
+- [Testing](#testing)
 
 ---
 
 ## Features
 
-- **Employee CRUD:** Create, retrieve, update, and soft-delete employees.
-- **UUIDv7:** Time-ordered UUID identifiers.
-- **Pagination:** Paginated employee listing with sorting.
-- **Input Validation:** Request validation using Jakarta Bean Validation.
-- **Email Uniqueness:** Prevent duplicate employee email addresses.
-- **Soft Delete:** Preserve employee records instead of permanently deleting them.
-- **Global Exception Handling:** Consistent error responses for API exceptions.
-- **DTO Mapping:** Separate request/response objects from persistence entities using MapStruct.
-- **API Documentation:** Interactive Swagger UI and OpenAPI documentation.
-- **Health Monitoring:** Application health endpoints using Spring Boot Actuator.
-- **Environment Configuration:** Externalized configuration using environment variables and `.env`.
-- **Docker Support:** Separate-container and all-in-one deployment options.
+- Employee CRUD operations.
+- UUIDv7 primary key generation.
+- Paginated employee listing.
+- Request validation using Jakarta Bean Validation.
+- Duplicate email prevention.
+- Soft delete functionality.
+- Centralized global exception handling.
+- DTO mapping using MapStruct.
+- Consistent API response structure.
+- Swagger UI and OpenAPI documentation.
+- Application health monitoring using Spring Boot Actuator.
+- Environment-based configuration.
+- Docker and Docker Compose deployment support.
 
 ## Technology Stack
 
@@ -63,9 +54,9 @@ A RESTful Employee Management API built with **Java 25**, **Spring Boot 4**, and
 | MapStruct 1.6.3 | DTO mapping |
 | Lombok | Boilerplate reduction |
 | Jakarta Validation | Request validation |
-| SpringDoc OpenAPI 3.2.1 | API documentation |
+| SpringDoc OpenAPI | API documentation |
 | Spring Boot Actuator | Application monitoring |
-| Maven | Dependency and build management |
+| Maven | Build management |
 | Docker | Containerization |
 | Testcontainers | Database integration testing |
 
@@ -103,31 +94,30 @@ The application follows a layered architecture:
 
 - **Controller:** Handles HTTP requests and responses.
 - **Service:** Contains business logic.
-- **DAO:** Handles database operations through Spring Data JPA.
+- **DAO:** Handles database operations.
 - **Entity:** Represents database tables.
 - **DTO:** Defines API request and response structures.
 - **Mapper:** Converts between entities and DTOs.
 - **Config:** Contains shared application configuration, exceptions, and response structures.
 
+---
+
 ## Getting Started
 
 ### Prerequisites
 
-Make sure you have the following installed:
+For Docker deployment:
+
+- Docker Engine or Docker Desktop
+- Docker Compose (for Compose deployment)
+
+For local execution:
 
 - Java 25
 - Maven 3.x
-- PostgreSQL 18 (for local execution)
-- Docker Engine and Docker Compose (for containerized execution)
+- PostgreSQL 18
 
-Verify your Java and Maven installations:
-
-```bash
-java -version
-mvn -version
-```
-
-### Environment Configuration
+## Environment Configuration
 
 Create a `.env` file in the project root directory.
 
@@ -137,7 +127,7 @@ You can use `.env.example` as a template:
 cp .env.example .env
 ```
 
-Configure your environment variables:
+Configure the environment variables:
 
 ```env
 IPADDRESS=localhost
@@ -161,79 +151,182 @@ SERVER_PORT=8080
 | `POSTGRES_PORT` | PostgreSQL port |
 | `SERVER_PORT` | Application port |
 
-**Important:** Use a strong password for your local environment. Never commit your actual `.env` file to Git.
+**Important:** Never commit your actual `.env` file to Git. Use `.env.example` to share the required configuration.
 
-### Run Locally
+---
 
-For local execution, PostgreSQL must be running and the database must be accessible using the configured credentials.
+## Run with Docker Hub
 
-**1. Build the application**
+The application image is published on Docker Hub:
 
-```bash
-mvn clean package -DskipTests
-```
+**Image:** `thihalinn13/aceplus-app`
 
-**2. Start the application**
+**Docker Hub Repository:**  
+https://hub.docker.com/r/thihalinn13/aceplus-app
 
-```bash
-mvn spring-boot:run
-```
-
-Alternatively, run the generated JAR:
+### 1. Pull the Docker Image
 
 ```bash
-java -jar target/aceplus-0.0.1-SNAPSHOT.jar
+docker pull thihalinn13/aceplus-app:latest
 ```
 
-The application will be available at:
+### 2. Configure Environment Variables
+
+Create your `.env` file using the configuration described above.
+
+### 3. Run the Container
+
+```bash
+docker run -d \
+  --name aceplus-app \
+  -p 8080:8080 \
+  --env-file .env \
+  -v aceplus-postgres-data:/var/lib/postgresql \
+  thihalinn13/aceplus-app:latest
+```
+
+This deployment uses the published image and a persistent Docker volume for PostgreSQL data.
+
+### 4. Check Container Status
+
+```bash
+docker ps
+```
+
+### 5. View Application Logs
+
+```bash
+docker logs -f aceplus-app
+```
+
+### 6. Access the Application
 
 ```text
 http://localhost:8080
 ```
 
-### Run with Docker Compose
+### 7. Stop the Container
 
-Docker Compose is the recommended containerized deployment approach.
+```bash
+docker stop aceplus-app
+```
 
-It runs the application and PostgreSQL as separate containers.
+### 8. Remove the Container
 
-**1. Configure your `.env` file**
+```bash
+docker rm aceplus-app
+```
 
-Make sure your database credentials are configured.
+The named volume preserves database data when the container is removed. To delete the database data as well:
 
-**2. Build and start the services**
+```bash
+docker volume rm aceplus-postgres-data
+```
+
+**Note:** The published image is intended for the all-in-one deployment. PostgreSQL and Spring Boot run in the same container.
+
+---
+
+## Run with Docker Compose
+
+Docker Compose provides an alternative deployment architecture where the application and PostgreSQL run as separate containers.
+
+### 1. Configure Environment Variables
+
+Make sure your `.env` file is configured.
+
+### 2. Build and Start Services
 
 ```bash
 docker compose up --build -d
 ```
 
-**3. Check running containers**
+### 3. Check Running Containers
 
 ```bash
 docker compose ps
 ```
 
-**4. View application logs**
+### 4. View Application Logs
 
 ```bash
 docker compose logs -f app
 ```
 
-**5. Stop the services**
+### 5. Stop Services
 
 ```bash
 docker compose down
 ```
 
-The PostgreSQL data is stored in a named Docker volume, so stopping the containers does not remove the database.
+PostgreSQL data is stored in a named Docker volume and remains available after stopping the containers.
 
-To remove the containers and database volume:
+To remove containers and the database volume:
 
 ```bash
 docker compose down -v
 ```
 
-**Warning:** The `-v` option permanently removes the Compose-managed database volume and its data.
+**Warning:** The `-v` option permanently deletes the Compose-managed database volume and its data.
+
+---
+
+## Run with All-in-One Docker
+
+An alternative all-in-one image can also be built locally using `Dockerfile.allinone`.
+
+### 1. Build the Image
+
+```bash
+docker build -f Dockerfile.allinone -t aceplus-allinone .
+```
+
+### 2. Start the Container
+
+```bash
+docker run -d \
+  --name aceplus-allinone \
+  -p 8080:8080 \
+  --env-file .env \
+  -v aceplus-postgres-data:/var/lib/postgresql \
+  aceplus-allinone
+```
+
+### 3. View Logs
+
+```bash
+docker logs -f aceplus-allinone
+```
+
+### 4. Stop the Container
+
+```bash
+docker stop aceplus-allinone
+```
+
+---
+
+## Run Locally
+
+For local execution, PostgreSQL must be running and accessible using the configured database credentials.
+
+### 1. Build the Application
+
+```bash
+mvn clean package -DskipTests
+```
+
+### 2. Start the Application
+
+```bash
+mvn spring-boot:run
+```
+
+Alternatively, execute the generated JAR:
+
+```bash
+java -jar target/aceplus-0.0.1-SNAPSHOT.jar
+```
 
 Application URL:
 
@@ -241,54 +334,11 @@ Application URL:
 http://localhost:8080
 ```
 
-### Run with All-in-One Docker
-
-An alternative deployment is available through `Dockerfile.allinone`.
-
-This approach runs both PostgreSQL and the Spring Boot application inside a single container.
-
-**1. Build the image**
-
-```bash
-docker build -f Dockerfile.allinone -t aceplus-allinone .
-```
-
-**2. Start the container**
-
-```bash
-docker run -d \
-  --name aceplus-allinone \
-  -p 8080:8080 \
-  --env-file .env \
-  -v aceplus-all-data:/var/lib/postgresql \
-  aceplus-allinone
-```
-
-**3. Check the container**
-
-```bash
-docker logs -f aceplus-allinone
-```
-
-**4. Stop the container**
-
-```bash
-docker stop aceplus-allinone
-```
-
-**5. Remove the container**
-
-```bash
-docker rm aceplus-allinone
-```
-
-The named volume preserves PostgreSQL data between container restarts.
-
-> The all-in-one approach is provided as an alternative. Docker Compose with separate application and database containers is recommended for a more maintainable deployment architecture.
+---
 
 ## API Reference
 
-Base URL:
+### Base URL
 
 ```text
 http://localhost:8080/api/v1/employees
@@ -304,9 +354,9 @@ http://localhost:8080/api/v1/employees
 | PUT | `/api/v1/employees/{id}` | Update an employee | 200 |
 | DELETE | `/api/v1/employees/{id}` | Soft-delete an employee | 200 |
 
-### API Documentation
+### Swagger UI
 
-Interactive API documentation is available through Swagger UI:
+Interactive API documentation:
 
 ```text
 http://localhost:8080/swagger-ui.html
@@ -330,11 +380,13 @@ Application information:
 http://localhost:8080/actuator/info
 ```
 
+---
+
 ## Pagination
 
 The employee listing endpoint supports pagination.
 
-**Request:**
+**Example request:**
 
 ```http
 GET /api/v1/employees?page=0&pageSize=10
@@ -353,9 +405,11 @@ GET /api/v1/employees?page=1&pageSize=10
 GET /api/v1/employees?page=0&pageSize=20
 ```
 
-The API returns paginated employee data with pagination metadata.
+The API returns employee records together with pagination metadata.
 
-## Request and Response Examples
+---
+
+## Request Examples
 
 ### Create Employee
 
@@ -382,24 +436,26 @@ Content-Type: application/json
   "statusCode": 201,
   "success": true,
   "message": "Employee created successfully",
-  "time": "2026-12-05T15:54:25.950321944",
+  "time": "2026-12-05T15:54:25",
   "data": "01a24584-e0ae-7533-a4b3-4629bacd7141"
 }
 ```
 
 ### Retrieve Employees
 
-**Request:**
-
 ```http
 GET /api/v1/employees?page=0&pageSize=10
 ```
 
-The response contains employee records and pagination information.
+Returns a paginated employee list.
+
+### Retrieve Employee by ID
+
+```http
+GET /api/v1/employees/{id}
+```
 
 ### Update Employee
-
-**Request:**
 
 ```http
 PUT /api/v1/employees/{id}
@@ -417,13 +473,13 @@ Content-Type: application/json
 
 ### Delete Employee
 
-**Request:**
-
 ```http
 DELETE /api/v1/employees/{id}
 ```
 
-The employee is soft-deleted rather than physically removed from the database.
+The employee record is soft-deleted instead of physically removed from the database.
+
+---
 
 ## Error Handling
 
@@ -436,23 +492,23 @@ The application provides centralized exception handling with consistent API resp
 | 409 Conflict | Duplicate email or database constraint conflict |
 | 500 Internal Server Error | Unexpected server-side error |
 
-Example error response:
+**Example error response:**
 
 ```json
 {
   "statusCode": 409,
   "success": false,
   "message": "Email already exists.",
-  "time": "2026-12-05T15:54:25.950321944",
+  "time": "2026-12-05T15:54:25",
   "data": null
 }
 ```
 
+---
+
 ## Database Design
 
-### Employee
-
-The employee entity contains the following main fields:
+### Employee Entity
 
 | Field | Type | Description |
 |---|---|---|
@@ -464,7 +520,7 @@ The employee entity contains the following main fields:
 
 ### Base Entity
 
-Shared entity fields are inherited from `BaseEntity`:
+Shared fields are inherited from `BaseEntity`.
 
 | Field | Description |
 |---|---|
@@ -481,9 +537,9 @@ Employee records use the following status values:
 | `1` | Active |
 | `4` | Deleted |
 
-Deleting an employee updates the record status instead of physically deleting the database row.
+Deleting an employee changes its record status instead of physically deleting the database row.
 
-Email uniqueness is maintained across both active and soft-deleted records. Therefore, an email address belonging to a deleted employee cannot be reused.
+Email uniqueness is maintained across active and soft-deleted records. An email address belonging to a deleted employee cannot be reused.
 
 ### Schema Management
 
@@ -491,8 +547,25 @@ Hibernate schema generation is configured with `ddl-auto: update`.
 
 This allows Hibernate to update the database schema based on entity changes. For production systems, a version-controlled database migration strategy is recommended.
 
+---
+
 ## Demo Data
 
 On the first application startup, the application initializes five demo employees when the employee table is empty.
 
-These records can be used to explore the API and test pagination and employee retrieval.
+These records can be used to explore the API and test employee retrieval and pagination.
+
+---
+
+## Docker Hub
+
+The published application image is available here:
+
+https://hub.docker.com/r/thihalinn13/aceplus-app
+
+Pull command:
+
+```bash
+docker pull thihalinn13/aceplus-app:latest
+```
+
