@@ -9,9 +9,13 @@ import com.aceplus.employee.service.EmployeeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -24,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Tag(name = "Employee", description = "Employee Management APIs")
+@Validated
 @RestController
 @RequestMapping("/api/v1/employees")
 @RequiredArgsConstructor
@@ -34,8 +39,8 @@ public class EmployeeController {
     @Operation(summary = "Get All Employees", description = "Fetch all employee records")
     @GetMapping
     public ApiResponse<PageResponse<EmployeeResponse>> getAllEmployees(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int pageSize) {
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "10")  @Min(1) @Max(50)  int pageSize) {
         return employeeService.findAll(page, pageSize);
     }
 
