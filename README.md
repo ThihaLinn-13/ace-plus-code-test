@@ -138,30 +138,77 @@ Loaded automatically via Spring Dotenv (`springboot4-dotenv`).
 
 ---
 
-## 🐳 Docker Deployment
+## 🐳 Run with Docker Compose (Recommended — Easy)
 
-### Option 1: Docker Compose (Recommended)
+From the project root directory:
 
 ```bash
-# Build and start both PostgreSQL + App
-docker compose up -d --build
-
-# Stop and remove containers (keeps volume data)
-docker compose down
-
-# Stop and remove containers + delete database data
-docker compose down -v
+# Start both PostgreSQL + App in one command
+docker compose up -d
 ```
 
-Services:
-- **`db`**: `postgres:18` (port `5432`)
-- **`app`**: Spring Boot jar (port `8080`), waits for DB to be healthy
+### What happens:
+- `db` service → PostgreSQL 18 starts first
+- `app` service → waits for PostgreSQL to be healthy, then runs the Spring Boot app
 
-Access app: `http://localhost:8080`
+### Useful commands:
+
+```bash
+# Check running containers
+docker compose ps
+
+# View logs
+docker compose logs -f app
+
+# Stop containers (keeps database data)
+docker compose down
+
+# Stop containers and delete database data
+docker compose down -v
+
+# Rebuild and restart
+docker compose up -d --build
+```
+
+Access the app at: `http://localhost:8080`
 
 ---
 
-## 🛠️ Build & Run Locally
+## 🐳 Run with Docker Image from Docker Hub
+
+Pull and run the pre-built image directly (no local build needed):
+
+### 1. Pull the image
+
+```bash
+docker pull thihalinn13/aceplus-code-test:latest
+```
+
+### 2. Run the container
+
+```bash
+docker run -d --name aceplus \
+  -p 8080:8080 \
+  -e POSTGRES_DB=aceplus \
+  -e POSTGRES_USER=aceplus_user \
+  -e POSTGRES_PASSWORD=aceplus@db \
+  -e SERVER_PORT=8080 \
+  -e TZ=Asia/Yangon \
+  -v aceplus-all-data:/var/lib/postgresql \
+  thihalinn13/aceplus-code-test:latest
+```
+
+### 3. Verify it's running
+
+```bash
+docker ps
+```
+
+Access the app at: `http://localhost:8080`
+
+---
+
+## 🛠️ Build & Run Locally (from source)
 
 ```bash
 # Build the jar (no database needed)
@@ -203,15 +250,6 @@ On first startup, if the `employees` table is empty, **5 demo employees** are se
 | SpringDoc OpenAPI | 3.2.1 |
 | Spring Boot Actuator | Included |
 | Spring Dotenv (Boot 4) | 5.1.0 |
-
----
-
-## 🧹 Deployment Notes
-
-- **Build**: `mvn package -DskipTests`
-- **Docker**: `docker compose up -d --build`
-- **Demo/Temporary Hosting**: Render free tier (Docker web service + managed PostgreSQL)
-- **Note**: Render free web service sleeps after 15 minutes of inactivity; first request after sleep may take ~30–60s.
 
 ---
 
