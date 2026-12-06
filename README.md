@@ -151,25 +151,6 @@ docker compose up -d
 - `db` service → PostgreSQL 18 starts first
 - `app` service → waits for PostgreSQL to be healthy, then runs the Spring Boot app
 
-### Useful commands:
-
-```bash
-# Check running containers
-docker compose ps
-
-# View logs
-docker compose logs -f app
-
-# Stop containers (keeps database data)
-docker compose down
-
-# Stop containers and delete database data
-docker compose down -v
-
-# Rebuild and restart
-docker compose up -d --build
-```
-
 Access the app at: `http://localhost:8080`
 
 ---
