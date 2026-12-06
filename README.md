@@ -236,6 +236,28 @@ On first startup, if the `employees` table is empty, **5 demo employees** are se
 
 ---
 
+## 🔐 Email Uniqueness with Soft Delete
+
+Soft delete sets `recordStatus = 4` instead of removing the row. Because the deleted row still exists, its `email` stays in the table — so re-creating an employee with that same email triggers **"email already exists"** unless you handle it.
+
+Your company can pick either flow below (and change it later based on policy):
+
+| Option | Behavior | Best when |
+|--------|----------|-----------|
+| **A — Reuse email** | Email is unique only among **active** employees (`recordStatus = 1`). Soft-deleted emails are freed, so you can create a new employee with the same email. | You want deleted employees' emails to be reusable. |
+| **B — Keep unique** | Email stays unique across **all** rows (active + deleted). A soft-deleted employee's email can never be reused. | You never want to reuse a departed employee's email (audit/compliance). |
+
+### Current implementation
+This project uses **Option B** by default — `email` is unique across **all** rows (active + deleted), so a soft-deleted employee's email cannot be reused. To reuse emails, switch to Option A below.
+
+### To switch to Option B (company policy)
+- Remove the partial index (`WHERE record_status = 1`) and make the email constraint cover all rows, OR
+- Keep `unique = true` on the `email` column and do not exclude `recordStatus = 4` rows in the uniqueness check.
+
+> **Note:** Update this flow to match your company's policy. Both options are valid — choose the one that fits your data-retention and audit requirements, then keep the README and code consistent.
+
+---
+
 ## 🏗️ Tech Stack
 
 | Component | Version |
