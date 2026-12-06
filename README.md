@@ -145,7 +145,7 @@ TIMEZONE=Asia/Yangon
 
 POSTGRES_DB=aceplus
 POSTGRES_USER=aceplus_user
-POSTGRES_PASSWORD=change_this_to_a_strong_password
+POSTGRES_PASSWORD=aceplus@db
 POSTGRES_PORT=5432
 
 SERVER_PORT=8080
